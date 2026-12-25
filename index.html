@@ -13,7 +13,7 @@ const data={"2026-12-25": {"period": "2026-05-29 ~ 2026-08-26 → 2026-08-27 ~ 2
 const dateSel=document.querySelector('#date'),v=document.querySelector('#view');
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const d of Object.keys(data))dateSel.add(new Option(d.replaceAll('-','. '),d))
-let metric=2,all=false;
+let metric=2,showAll=false;
 function skyline(){
 let rect='';
 for(let j=0;j<14;j++){let x=j*36,y=[142,117,125,70,104,135,88,110,65,83,111,76,105,92][j];rect+='<path d="M'+x+' 177V'+y+'h29V177" fill="#205650" stroke="#65ac97"/>';for(let i=y+7;i<171;i+=11)rect+='<path d="M'+(x+5)+' '+i+'h20" stroke="#74b9a3" stroke-dasharray="4 4"/>'}
@@ -30,8 +30,8 @@ let q=document.querySelector('#q'),sz=document.querySelector('#size');
 function filter(){let rows=d.homes.filter(r=>r[0].replaceAll(' ','').includes(q.value.replaceAll(' ',''))&&(!sz.value||sz.value===r[1]));document.querySelector('#results').innerHTML=rows.length?'<div class="scroll"><table><tr>'+['지역·단지','형','세대','역·직선거리','이전 매매','최근 매매','전세','월세'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</table></div>':'<p class="empty">해당 조건의 단지가 없습니다.</p>'}
 q.oninput=sz.onchange=filter;filter();return}
 let cards=[['매매 중앙값',c[1].split(' ')[0],'㎡당 '+c[2]],['매매 거래량',c[1].split('(')[1].split(')')[0],c[3]],['전세 중앙값',c[4].split(' ')[0],'㎡당 '+c[5]],['월세 계약',c[6]+'건','㎡당 '+c[7].split(' → ').pop()+'만원']];
-v.innerHTML=hero('서울 아파트 시장 한눈에',d.period)+'<div class="cards">'+cards.map(([l,n,t])=>'<div class="card"><small>'+l+'</small><b>'+esc(n)+'</b><span class="'+(t.includes('-')?'down':t.includes('+')?'up':'muted')+'">'+esc(t)+'</span></div>').join('')+'</div><div class="panel"><div class="row"><h2>자치구별 변화율</h2><div class="controls">'+[[2,'매매 ㎡당'],[5,'전세 ㎡당'],[3,'매매 건수']].map(([k,s])=>'<button class="'+(metric===k?'on':'')+'" onclick="metric='+k+';draw()">'+s+'</button>').join('')+'</div></div><div class="row gap"><span class="muted">직전 90일 대비 · '+(all?'서울 25개 구':'강남 3구와 마용성')+'</span><button onclick="all=!all;draw()">'+(all?'관심 6개 구':'25개 구 전체')+'</button></div><div class="chart"></div><div class="row"><small>가격 변화는 ㎡당 금액 중앙값 기준입니다.</small><a class="jump" href="#brief">이번 주 해설 읽기 →</a></div></div>';
-let rows=d.districts.slice(0,all?25:6).sort((a,b)=>parseFloat(b[metric])-parseFloat(a[metric])),max=Math.max(1,...rows.map(r=>Math.abs(parseFloat(r[metric])||0)));
+v.innerHTML=hero('서울 아파트 시장 한눈에',d.period)+'<div class="cards">'+cards.map(([l,n,t])=>'<div class="card"><small>'+l+'</small><b>'+esc(n)+'</b><span class="'+(t.includes('-')?'down':t.includes('+')?'up':'muted')+'">'+esc(t)+'</span></div>').join('')+'</div><div class="panel"><div class="row"><h2>자치구별 변화율</h2><div class="controls">'+[[2,'매매 ㎡당'],[5,'전세 ㎡당'],[3,'매매 건수']].map(([k,s])=>'<button class="'+(metric===k?'on':'')+'" onclick="metric='+k+';draw()">'+s+'</button>').join('')+'</div></div><div class="row gap"><span class="muted">직전 90일 대비 · '+(showAll?'서울 25개 구':'강남 3구와 마용성')+'</span><button onclick="showAll=!showAll;draw()">'+(showAll?'관심 6개 구':'25개 구 전체')+'</button></div><div class="chart"></div><div class="row"><small>가격 변화는 ㎡당 금액 중앙값 기준입니다.</small><a class="jump" href="#brief">이번 주 해설 읽기 →</a></div></div>';
+let rows=d.districts.slice(0,showAll?25:6).sort((a,b)=>parseFloat(b[metric])-parseFloat(a[metric])),max=Math.max(1,...rows.map(r=>Math.abs(parseFloat(r[metric])||0)));
 document.querySelector('.chart').innerHTML=rows.map(r=>{let n=parseFloat(r[metric])||0,w=48*Math.abs(n)/max;return '<div class="bar"><span>'+esc(r[0])+'</span><div class="track"><i class="'+(n<0?'neg':'')+'" style="left:'+(n<0?50-w:50)+'%;width:'+w+'%"></i></div><strong class="'+(n<0?'down':'up')+'">'+esc(r[metric])+'</strong></div>'}).join('')
 }
 dateSel.onchange=draw;window.onhashchange=()=>{draw();window.scrollTo(0,0)};draw()
